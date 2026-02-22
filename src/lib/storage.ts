@@ -1,0 +1,88 @@
+
+import { db } from "./db";
+import { products, events, type Product, type InsertProduct, type Event, type InsertEvent } from "@shared/schema";
+import { eq } from "drizzle-orm";
+import { STATIC_EVENTS } from "./static-events";
+
+export interface IStorage {
+    // Products
+    getProducts(): Promise<Product[]>;
+    getProduct(id: number): Promise<Product | undefined>;
+    createProduct(product: InsertProduct): Promise<Product>;
+
+    // Events
+    getEvents(): Promise<Event[]>;
+    getEventByDate(date: string): Promise<Event | undefined>;
+    getEventsByDate(date: string): Promise<Event[]>;
+    createEvent(event: InsertEvent): Promise<Event>;
+    updateEvent(id: number, event: Partial<InsertEvent>): Promise<Event>;
+}
+
+export class DatabaseStorage implements IStorage {
+    async getProducts(): Promise<Product[]> {
+        try {
+            return await db.select().from(products);
+        } catch (_) {
+            return [];
+        }
+    }
+
+    async getProduct(id: number): Promise<Product | undefined> {
+        try {
+            const [product] = await db.select().from(products).where(eq(products.id, id));
+            return product;
+        } catch (_) {
+            return undefined;
+        }
+    }
+
+    async createProduct(insertProduct: InsertProduct): Promise<Product> {
+        const [product] = await db.insert(products).values(insertProduct).returning();
+        return product;
+    }
+
+    async getEvents(): Promise<Event[]> {
+        try {
+            const results = await db.select().from(events);
+            if (results.length === 0) return STATIC_EVENTS as any;
+            return results;
+        } catch (_) {
+            return STATIC_EVENTS as any;
+        }
+    }
+
+    async getEventByDate(date: string): Promise<Event | undefined> {
+        try {
+            const [event] = await db.select().from(events).where(eq(events.date, date));
+            if (!event) return (STATIC_EVENTS as any[]).find(e => e.date === date);
+            return event;
+        } catch (_) {
+            return (STATIC_EVENTS as any[]).find(e => e.date === date);
+        }
+    }
+
+    async getEventsByDate(date: string): Promise<Event[]> {
+        try {
+            const results = await db.select().from(events).where(eq(events.date, date));
+            if (results.length === 0) return (STATIC_EVENTS as any[]).filter(e => e.date === date);
+            return results;
+        } catch (_) {
+            return (STATIC_EVENTS as any[]).filter(e => e.date === date);
+        }
+    }
+
+    async createEvent(insertEvent: InsertEvent): Promise<Event> {
+        const [event] = await db.insert(events).values(insertEvent).returning();
+        return event;
+    }
+
+    async updateEvent(id: number, updates: Partial<InsertEvent>): Promise<Event> {
+        const [updated] = await db.update(events)
+            .set(updates)
+            .where(eq(events.id, id))
+            .returning();
+        return updated;
+    }
+}
+
+export const storage = new DatabaseStorage();
