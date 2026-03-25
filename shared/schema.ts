@@ -22,6 +22,7 @@ export const products = pgTable("products", {
     occasion: jsonb("occasion").$type<string[]>(), // e.g. ["party", "casual", "festive"]
     season: jsonb("season").$type<string[]>(), // e.g. ["summer", "monsoon", "winter"]
     silhouette: text("silhouette"), // e.g. "oversized", "fitted", "flowy"
+    metadata: jsonb("metadata").$type<Record<string, any>>(), // Detailed fashion attributes
 
     createdAt: timestamp("created_at").defaultNow(),
 });

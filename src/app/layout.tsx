@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Outfit, Playfair_Display } from "next/font/google";
+import { Manrope, Newsreader } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/lib/providers";
 
-const outfit = Outfit({
+const bodyFont = Manrope({
   subsets: ["latin"],
   variable: "--font-body",
 });
 
-const playfair = Playfair_Display({
+const displayFont = Newsreader({
   subsets: ["latin"],
   variable: "--font-display",
 });
@@ -25,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${outfit.variable} ${playfair.variable} antialiased`}>
+      <body className={`${bodyFont.variable} ${displayFont.variable} antialiased`}>
         <Providers>{children}</Providers>
       </body>
     </html>

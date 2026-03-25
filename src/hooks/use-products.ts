@@ -44,3 +44,27 @@ export function useCreateProduct() {
         },
     });
 }
+export function useDeleteProduct() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ name, styleCode }: { name?: string; styleCode?: string }) => {
+            const params = new URLSearchParams();
+            if (name) params.append("name", name);
+            if (styleCode) params.append("styleCode", styleCode);
+
+            const res = await fetch(`${api.products.list.path}?${params.toString()}`, {
+                method: "DELETE",
+                credentials: "include",
+            });
+
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => ({}));
+                throw new Error(errorData.message || "Failed to delete product");
+            }
+            return res.json();
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [api.products.list.path] });
+        },
+    });
+}

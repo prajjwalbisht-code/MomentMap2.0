@@ -3,39 +3,46 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Calendar, Package, Settings, Flame } from "lucide-react";
+import { Search, Globe } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export function Navbar() {
     const pathname = usePathname();
 
     const navItems = [
-        { name: "Calendar", href: "/", icon: Calendar },
-        { name: "Wardrobe", href: "/products", icon: Package },
-        { name: "Admin", href: "/admin", icon: Settings },
+        { name: "Collections", href: "/products" },
+        { name: "Calendar", href: "/calendar" },
+        { name: "Admin", href: "/admin" },
     ];
 
     return (
-        <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-                <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold tracking-tight">
-                    <Flame className="w-6 h-6 text-primary fill-primary" />
-                    <span>MomentMap</span>
+        <nav className="sticky top-0 z-50 w-full bg-[#F8F7F4]/80 backdrop-blur-xl border-b border-black/5">
+            <div className="container mx-auto px-8 h-20 flex items-center justify-between max-w-[1500px]">
+                {/* Logo */}
+                <Link href="/" className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight">
+                    <span className="italic font-light text-primary">Moment</span>Map
                 </Link>
 
-                <div className="flex items-center gap-1 md:gap-4 font-body">
+                {/* Centered Links */}
+                <div className="hidden md:flex items-center gap-10 font-body">
                     {navItems.map((item) => (
                         <Link
-                            key={item.href}
+                            key={item.name}
                             href={item.href}
                             className={cn(
-                                "flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium transition-colors hover:bg-muted",
-                                pathname === item.href ? "bg-muted text-primary" : "text-muted-foreground"
+                                "text-[11px] font-bold tracking-[0.2em] uppercase transition-all pb-1 border-b-2",
+                                pathname === item.href
+                                    ? "text-primary border-primary"
+                                    : "text-muted-foreground/60 border-transparent hover:text-primary"
                             )}
                         >
-                            <item.icon className="w-4 h-4" />
-                            <span className="hidden sm:inline">{item.name}</span>
+                            {item.name}
                         </Link>
                     ))}
+                </div>
+
+                {/* Right Actions - Empty for now */}
+                <div className="flex items-center gap-8">
                 </div>
             </div>
         </nav>

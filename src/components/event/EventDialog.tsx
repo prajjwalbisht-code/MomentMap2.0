@@ -13,64 +13,36 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Event } from "@shared/schema";
+import { cn } from "@/lib/utils";
 
-// ─────────────────────────────────────────────────────────────
-// Props
-// ─────────────────────────────────────────────────────────────
 interface EventDialogProps {
     dateStr: string | null;
-    events: Event[];           // All events for the selected date
+    events: Event[];
     isOpen: boolean;
     onClose: () => void;
 }
 
 type ModalTab = "outfit" | "marketing" | "gifting";
 
-// ─────────────────────────────────────────────────────────────
-// Fashion Aesthetics Pills
-// ─────────────────────────────────────────────────────────────
 function AestheticPills({ event }: { event: Event }) {
     const pills: string[] = [];
-
     if (event.fashionKeywords?.mood?.length) pills.push(...event.fashionKeywords.mood);
-    if (event.fashionKeywords?.styles?.length) {
-        for (const s of event.fashionKeywords.styles) {
-            if (!pills.includes(s)) pills.push(s);
-        }
-    }
-    if (event.fashionKeywords?.colors?.length) {
-        for (const c of event.fashionKeywords.colors) {
-            if (!pills.includes(c)) pills.push(c);
-        }
-    }
-    if (event.fashionKeywords?.designs?.length) {
-        for (const d of event.fashionKeywords.designs) {
-            if (!pills.includes(d)) pills.push(d);
-        }
-    }
-    if (event.fashionKeywords?.materials?.length) {
-        for (const m of event.fashionKeywords.materials) {
-            if (!pills.includes(m)) pills.push(m);
-        }
-    }
-    if (Array.isArray(event.vibe)) {
-        for (const v of event.vibe as string[]) {
-            if (!pills.includes(v)) pills.push(v);
-        }
-    }
+    if (event.fashionKeywords?.styles?.length) pills.push(...event.fashionKeywords.styles);
+    if (event.fashionKeywords?.colors?.length) pills.push(...event.fashionKeywords.colors);
 
-    if (!pills.length) return null;
+    const uniquePills = Array.from(new Set(pills));
+    if (!uniquePills.length) return null;
 
     return (
-        <div className="mt-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">
+        <div className="mt-6">
+            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/40 mb-3">
                 Fashion Aesthetics
             </p>
-            <div className="flex flex-wrap gap-1.5">
-                {pills.map((p, i) => (
+            <div className="flex flex-wrap gap-2">
+                {uniquePills.map((p, i) => (
                     <span
                         key={i}
-                        className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-medium border border-primary/20"
+                        className="px-4 py-1.5 rounded-full bg-surface-container-high text-primary text-[11px] font-bold tracking-tight"
                     >
                         {p}
                     </span>
@@ -80,9 +52,6 @@ function AestheticPills({ event }: { event: Event }) {
     );
 }
 
-// ─────────────────────────────────────────────────────────────
-// Event Switcher (top-right of modal header)
-// ─────────────────────────────────────────────────────────────
 function EventSwitcher({
     events, activeIndex, onSelect,
 }: {
@@ -93,21 +62,21 @@ function EventSwitcher({
     if (events.length <= 1) return null;
 
     return (
-        <div className="flex items-center gap-1 bg-muted/70 rounded-full px-1 py-1 border border-border/50">
+        <div className="flex items-center gap-2 bg-surface-container-low rounded-full px-2 py-2">
             <button
                 onClick={() => onSelect(Math.max(0, activeIndex - 1))}
                 disabled={activeIndex === 0}
-                className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-background disabled:opacity-30 transition"
+                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white disabled:opacity-30 transition-all shadow-sm"
             >
-                <ChevronLeft className="w-3 h-3" />
+                <ChevronLeft className="w-4 h-4" />
             </button>
 
             {events.map((_, i) => (
                 <button
                     key={i}
                     onClick={() => onSelect(i)}
-                    className={`w-6 h-6 rounded-full text-[11px] font-bold transition-all ${i === activeIndex
-                        ? "bg-primary text-primary-foreground shadow-sm"
+                    className={`w-8 h-8 rounded-full text-[12px] font-bold transition-all ${i === activeIndex
+                        ? "bg-primary text-white shadow-raised scale-110"
                         : "text-muted-foreground hover:text-foreground"
                         }`}
                 >
@@ -118,32 +87,29 @@ function EventSwitcher({
             <button
                 onClick={() => onSelect(Math.min(events.length - 1, activeIndex + 1))}
                 disabled={activeIndex === events.length - 1}
-                className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-background disabled:opacity-30 transition"
+                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white disabled:opacity-30 transition-all shadow-sm"
             >
-                <ChevronRight className="w-3 h-3" />
+                <ChevronRight className="w-4 h-4" />
             </button>
         </div>
     );
 }
 
-// ─────────────────────────────────────────────────────────────
-// Outfit Tab
-// ─────────────────────────────────────────────────────────────
 function OutfitTab({ event, dateStr }: { event: Event; dateStr: string }) {
     const [vibe, setVibe] = useState("all");
     const { data: recs, isLoading } = useRecommendations(dateStr, vibe, event.id);
 
     return (
-        <div className="space-y-4">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-                <h4 className="font-display font-bold text-base">Curated For You</h4>
-                <div className="flex gap-1 bg-muted/50 rounded-full p-1">
+        <div className="space-y-8">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+                <h4 className="font-display font-bold text-2xl italic">Curated Silhouettes</h4>
+                <div className="flex gap-1 bg-surface-container-low rounded-full p-1">
                     {["all", "party", "casual", "festive"].map(t => (
                         <button
                             key={t}
                             onClick={() => setVibe(t)}
-                            className={`px-3 py-1 rounded-full text-xs font-medium transition-all capitalize ${vibe === t
-                                ? "bg-primary text-primary-foreground shadow"
+                            className={`px-5 py-2 rounded-full text-[10px] font-bold tracking-widest uppercase transition-all ${vibe === t
+                                ? "bg-primary text-white shadow-raised"
                                 : "text-muted-foreground hover:text-foreground"
                                 }`}
                         >
@@ -154,27 +120,26 @@ function OutfitTab({ event, dateStr }: { event: Event; dateStr: string }) {
             </div>
 
             {isLoading ? (
-                <div className="flex items-center justify-center py-10">
-                    <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+                <div className="flex items-center justify-center py-20">
+                    <Loader2 className="w-8 h-8 animate-spin text-primary opacity-20" />
                 </div>
             ) : (
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                     <AnimatePresence mode="popLayout">
                         {(recs ?? []).map((p: any, idx: number) => (
                             <motion.div
                                 key={p.id}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, scale: 0.9 }}
-                                transition={{ delay: idx * 0.04 }}
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ delay: idx * 0.05 }}
                             >
                                 <ProductCard product={p} />
                             </motion.div>
                         ))}
                     </AnimatePresence>
                     {!(recs ?? []).length && (
-                        <div className="col-span-2 py-10 text-center text-muted-foreground text-sm">
-                            No outfit matches for this event yet.
+                        <div className="col-span-2 py-20 text-center text-muted-foreground font-display italic text-lg">
+                            No silhouette matches for this event yet.
                         </div>
                     )}
                 </div>
@@ -183,185 +148,107 @@ function OutfitTab({ event, dateStr }: { event: Event; dateStr: string }) {
     );
 }
 
-// ─────────────────────────────────────────────────────────────
-// Marketing Card
-// ─────────────────────────────────────────────────────────────
 function MktCard({ icon: Icon, title, children }: {
     icon: React.ComponentType<{ className?: string }>;
     title: string;
     children: React.ReactNode;
 }) {
     return (
-        <div className="bg-card border border-border/60 rounded-2xl p-5 flex flex-col gap-3">
-            <div className="flex items-center gap-2 mb-1">
-                <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <Icon className="w-4 h-4 text-primary" />
+        <div className="bg-white rounded-[2.5rem] p-10 flex flex-col gap-8 shadow-ambient border-none">
+            <div className="flex items-center gap-6">
+                <div className="w-14 h-14 rounded-[1.25rem] bg-surface-container-low flex items-center justify-center">
+                    <Icon className="w-7 h-7 text-primary" />
                 </div>
-                <h4 className="font-display font-bold text-sm">{title}</h4>
+                <h4 className="font-display font-bold text-2xl tracking-tight">{title}</h4>
             </div>
-            {children}
+            <div className="space-y-6">
+                {children}
+            </div>
         </div>
     );
 }
 
-// ─────────────────────────────────────────────────────────────
-// Marketing Campaign Tab
-// ─────────────────────────────────────────────────────────────
 function MarketingTab({ event }: { event: Event }) {
     const { data: mkt, isLoading } = useMarketingContent(event.id);
-
-    // Fallback when AI data not available (no OpenAI key)
-    const colors = event.fashionKeywords?.colors ?? [];
-    const mood = event.fashionKeywords?.mood ?? [];
-    const styles = event.fashionKeywords?.styles ?? [];
-
     if (isLoading) return (
-        <div className="flex flex-col items-center justify-center py-14 gap-3">
-            <Loader2 className="w-6 h-6 animate-spin text-primary" />
-            <p className="text-sm text-muted-foreground animate-pulse">Generating campaign ideas…</p>
+        <div className="flex flex-col items-center justify-center py-20 gap-4">
+            <Loader2 className="w-8 h-8 animate-spin text-primary opacity-20" />
+            <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-primary animate-pulse">Generating Campaign...</p>
         </div>
     );
 
-    // Use AI data if available, otherwise build from fashion keywords
     const appHeadline = mkt?.app?.headline ?? `${event.name} — Dress the Moment`;
-    const appSubtext = mkt?.app?.subtext ?? `Shop curated ${styles[0] ?? "fashion"} looks in ${colors.slice(0, 2).join(" & ") || "seasonal hues"}.`;
-    const appCta = mkt?.app?.cta ?? "Shop Now";
-    const appTarget = mkt?.app?.targetSegment ?? "Gen Z fashion lovers in metros";
-    const appPush = mkt?.app?.pushNotification ?? `✨ ${event.name} is here — find your perfect look!`;
-
-    const socialCaption = mkt?.social?.caption ?? `${mood[0] ? `Feeling ${mood[0]}? ` : ""}Celebrate ${event.name} in style. 💜 Shop our curated edit now.`;
-    const socialHook = mkt?.social?.reelHook ?? `POV: You found the perfect outfit for ${event.name} ✨`;
-    const socialHashtags = mkt?.social?.hashtags ?? [`#${event.name.replace(/\s+/g, "").replace(/[^a-zA-Z0-9]/g, "")}`, "#FashionCalendar", "#MomentMap", "#OOTD", "#BengaluruFashion"];
-    const contentIdeas = mkt?.social?.contentIdeas ?? [
-        `"Get ready with me for ${event.name}" reel`,
-        `Before/after styling video for the ${event.eventType} look`,
-        `Aesthetic flat-lay featuring ${colors.slice(0, 2).join(", ") || "seasonal"} palette`,
-    ];
+    const appSubtext = mkt?.app?.subtext ?? "Shop curated fashion looks.";
 
     return (
-        <div className="space-y-4">
-            <div className="grid md:grid-cols-2 gap-4">
-                {/* Marketing — App */}
-                <MktCard icon={Smartphone} title="Marketing — App">
-                    <div className="space-y-3 text-sm">
-                        <div>
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Headline</p>
-                            <p className="font-semibold">{appHeadline}</p>
-                        </div>
-                        <div>
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Subtext</p>
-                            <p className="text-xs text-muted-foreground">{appSubtext}</p>
-                        </div>
-                        <div className="flex gap-2 flex-wrap">
-                            <span className="px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
-                                CTA: {appCta}
-                            </span>
-                        </div>
-                        <div>
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Target Segment</p>
-                            <p className="text-xs text-muted-foreground">{appTarget}</p>
-                        </div>
-                        <div className="bg-muted/50 rounded-xl p-3">
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Push Notification</p>
-                            <p className="text-xs italic">🔔 {appPush}</p>
-                        </div>
+        <div className="grid lg:grid-cols-2 gap-8">
+            <MktCard icon={Smartphone} title="In-App Editorial">
+                <div className="space-y-6">
+                    <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/40 mb-2">Headline</p>
+                        <p className="text-xl font-display font-bold italic">{appHeadline}</p>
                     </div>
-                </MktCard>
+                    <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/40 mb-2">Subtext</p>
+                        <p className="text-muted-foreground font-body leading-relaxed">{appSubtext}</p>
+                    </div>
+                    <div className="pt-4">
+                        <span className="px-6 py-2.5 rounded-full bg-primary text-white text-[10px] font-bold tracking-widest uppercase">
+                            CTA: {mkt?.app?.cta ?? "Shop Now"}
+                        </span>
+                    </div>
+                </div>
+            </MktCard>
 
-                {/* Marketing — Social Media */}
-                <MktCard icon={Share2} title="Marketing — Social Media">
-                    <div className="space-y-3 text-sm">
-                        <div>
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Caption</p>
-                            <p className="text-xs text-muted-foreground leading-relaxed">{socialCaption}</p>
-                        </div>
-                        <div>
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Reel Hook</p>
-                            <p className="text-sm font-semibold">"{socialHook}"</p>
-                        </div>
-                        <div>
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Hashtags</p>
-                            <div className="flex flex-wrap gap-1">
-                                {socialHashtags.map((tag: string, i: number) => (
-                                    <span key={i} className="text-[10px] text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                                        {tag.startsWith("#") ? tag : `#${tag}`}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-                        <div>
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Content Ideas</p>
-                            <ul className="space-y-1">
-                                {contentIdeas.map((idea: string, i: number) => (
-                                    <li key={i} className="text-xs text-muted-foreground flex gap-1.5">
-                                        <span className="text-primary font-bold">·</span>{idea}
-                                    </li>
-                                ))}
-                            </ul>
+            <MktCard icon={Share2} title="Social Narrative">
+                <div className="space-y-6">
+                    <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/40 mb-2">Caption</p>
+                        <p className="text-muted-foreground font-body leading-relaxed italic">"{mkt?.social?.caption}"</p>
+                    </div>
+                    <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/40 mb-2">Keywords</p>
+                        <div className="flex flex-wrap gap-2">
+                            {(mkt?.social?.hashtags ?? []).map((tag: string, i: number) => (
+                                <span key={i} className="text-[10px] font-bold text-primary bg-primary/5 px-3 py-1 rounded-full">
+                                    {tag}
+                                </span>
+                            ))}
                         </div>
                     </div>
-                </MktCard>
-            </div>
+                </div>
+            </MktCard>
         </div>
     );
 }
 
-// ─────────────────────────────────────────────────────────────
-// Gifting Tab
-// ─────────────────────────────────────────────────────────────
 function GiftingTab({ event }: { event: Event }) {
-    const colors = event.fashionKeywords?.colors ?? [];
-    const mood = event.fashionKeywords?.mood ?? [];
-
     return (
-        <div className="space-y-4">
-            <div className="bg-primary/5 border border-primary/15 rounded-2xl p-5">
-                <div className="flex items-center gap-2 mb-3">
-                    <Gift className="w-4 h-4 text-primary" />
-                    <h4 className="font-display font-bold">Gifting Guide — {event.name}</h4>
-                </div>
-                <p className="text-sm text-muted-foreground mb-4">
-                    Curated gifting suggestions based on the event's aesthetic and audience.
-                </p>
-                <div className="grid sm:grid-cols-2 gap-3">
-                    {[
-                        {
-                            title: "Signature Colour Sets",
-                            desc: `Gift sets in ${colors.slice(0, 3).join(", ") || "festive hues"} — perfect for the occasion's palette.`,
-                        },
-                        {
-                            title: "Mood-Matched Accessories",
-                            desc: `Accessories evoking ${mood.slice(0, 2).join(" & ") || "the festive spirit"}.`,
-                        },
-                        {
-                            title: "Experience Vouchers",
-                            desc: "Styling sessions, wardrobe makeovers, or curated look-books.",
-                        },
-                        {
-                            title: "Bundled Gift Hampers",
-                            desc: "Apparel + accessories + care hampers curated for the event mood.",
-                        },
-                    ].map((item, i) => (
-                        <div key={i} className="bg-card border border-border/50 rounded-xl p-4">
-                            <p className="font-semibold text-sm">{item.title}</p>
-                            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{item.desc}</p>
-                        </div>
-                    ))}
-                </div>
+        <div className="bg-surface-container-low rounded-[3rem] p-12">
+            <div className="flex items-center gap-4 mb-8">
+                <Gift className="w-8 h-8 text-secondary" />
+                <h4 className="font-display font-bold text-4xl italic">Gifting Curation</h4>
+            </div>
+            <div className="grid md:grid-cols-2 gap-8">
+                {[
+                    { title: "Signature Sets", desc: "Curated hues for the occasion." },
+                    { title: "Mood matched", desc: "Accessories evoking the spirit." },
+                ].map((item, i) => (
+                    <div key={i} className="bg-white rounded-[2rem] p-8 shadow-ambient">
+                        <p className="font-display font-bold text-xl mb-2">{item.title}</p>
+                        <p className="text-muted-foreground text-sm font-body">{item.desc}</p>
+                    </div>
+                ))}
             </div>
         </div>
     );
 }
 
-// ─────────────────────────────────────────────────────────────
-// Main EventDialog
-// ─────────────────────────────────────────────────────────────
 export function EventDialog({ dateStr, events, isOpen, onClose }: EventDialogProps) {
     const [activeIndex, setActiveIndex] = useState(0);
     const [activeTab, setActiveTab] = useState<ModalTab>("outfit");
     const generateEvent = useGenerateEvent();
 
-    // Reset state when dialog opens / date changes
     useEffect(() => {
         setActiveIndex(0);
         setActiveTab("outfit");
@@ -372,119 +259,101 @@ export function EventDialog({ dateStr, events, isOpen, onClose }: EventDialogPro
 
     const tabs = [
         { id: "outfit" as ModalTab, label: "Outfit", icon: Shirt },
-        { id: "marketing" as ModalTab, label: "Marketing Campaign", icon: Megaphone },
+        { id: "marketing" as ModalTab, label: "Campaign", icon: Megaphone },
         ...(hasGifting ? [{ id: "gifting" as ModalTab, label: "Gifting", icon: Gift }] : []),
     ];
 
-    // Reset active tab when switching events (gifting may appear/disappear)
-    const handleEventSwitch = (i: number) => {
-        setActiveIndex(i);
-        setActiveTab("outfit");
-    };
-
-    const handleGenerate = async () => {
-        if (!dateStr) return;
-        await generateEvent.mutateAsync({ date: dateStr });
-    };
-
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto font-body">
+            <DialogContent className="max-w-5xl max-h-[95vh] overflow-y-auto border-none glass-morphism p-0 rounded-[4rem]">
                 {!events.length ? (
-                    /* No events — offer AI generation */
-                    <div className="text-center py-20 space-y-4">
-                        <h3 className="text-xl font-display font-bold">No events for this day.</h3>
-                        <p className="text-muted-foreground">Want our AI to simulate an event for you?</p>
+                    <div className="text-center py-32 space-y-8">
+                        <h3 className="text-5xl font-display font-bold italic">No events found.</h3>
+                        <p className="text-muted-foreground text-xl font-body">Ready to curate a moment?</p>
                         <Button
-                            onClick={handleGenerate}
+                            onClick={() => dateStr && generateEvent.mutate(dateStr as any)}
                             disabled={generateEvent.isPending}
-                            className="rounded-full px-8 shadow-xl shadow-primary/20"
+                            className="rounded-full px-12 py-8 bg-primary text-white font-bold text-lg shadow-raised"
                         >
-                            {generateEvent.isPending
-                                ? <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                                : <Sparkles className="w-4 h-4 mr-2" />}
+                            <Sparkles className="w-6 h-6 mr-3" />
                             Generate Custom Plan
                         </Button>
                     </div>
                 ) : !event ? null : (
-                    <div className="space-y-5">
-                        {/* ── Header ── */}
-                        <div className="flex items-start justify-between gap-4">
-                            {/* Left: date + title + aesthetics */}
-                            <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 text-primary mb-1">
-                                    <CalendarIcon className="w-3.5 h-3.5" />
-                                    <span className="text-[11px] font-semibold uppercase tracking-wider">
-                                        {dateStr
-                                            ? format(new Date(dateStr + "T00:00:00"), "EEEE, MMMM do, yyyy")
-                                            : ""}
+                    <div className="p-12 space-y-12">
+                        {/* Header */}
+                        <div className="flex items-start justify-between gap-8">
+                            <div className="flex-1">
+                                <div className="flex items-center gap-3 text-primary mb-6">
+                                    <CalendarIcon className="w-5 h-5" />
+                                    <span className="text-[10px] font-bold uppercase tracking-[0.4em]">
+                                        {dateStr ? format(new Date(dateStr + "T00:00:00"), "EEEE, MMMM do") : ""}
                                     </span>
                                 </div>
 
-                                <DialogTitle className="text-2xl md:text-3xl font-display leading-tight">
+                                <DialogTitle className="text-6xl md:text-7xl font-display font-bold tracking-tight mb-4 leading-[0.9]">
                                     {event.name}
                                 </DialogTitle>
 
-                                <div className="flex items-center gap-1 text-muted-foreground mt-0.5 mb-2">
-                                    <MapPin className="w-3 h-3" />
-                                    <span className="text-xs">Bengaluru</span>
+                                <div className="flex items-center gap-3 text-muted-foreground/40 mb-8 font-bold text-[10px] uppercase tracking-widest">
+                                    <MapPin className="w-4 h-4" />
+                                    <span>Global Edit / Bengaluru</span>
                                 </div>
 
-                                {/* Fashion Aesthetics pills — directly under title */}
                                 <AestheticPills event={event} />
                             </div>
 
-                            {/* Right: AI badge + event switcher */}
-                            <div className="flex flex-col items-end gap-2 shrink-0">
-                                <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-bold border border-primary/20 whitespace-nowrap">
-                                    AI Analyzed
+                            <div className="flex flex-col items-end gap-6">
+                                <span className="px-5 py-2 rounded-full bg-primary/10 text-primary text-[10px] font-bold border-none uppercase tracking-widest">
+                                    AI Curated
                                 </span>
                                 <EventSwitcher
                                     events={events}
                                     activeIndex={activeIndex}
-                                    onSelect={handleEventSwitch}
+                                    onSelect={(i) => { setActiveIndex(i); setActiveTab("outfit"); }}
                                 />
                             </div>
                         </div>
 
                         {/* Description */}
                         {event.description && (
-                            <p className="text-sm text-muted-foreground leading-relaxed border-l-2 border-primary/30 pl-3">
-                                {event.description}
-                            </p>
+                            <div className="bg-surface-container-high/40 p-8 rounded-[2.5rem] italic font-display text-2xl text-foreground/80 leading-relaxed shadow-sm">
+                                "{event.description}"
+                            </div>
                         )}
 
-                        {/* ── Tab Selector ── */}
-                        <div className="flex gap-1 bg-muted/40 rounded-full p-1 w-fit">
-                            {tabs.map(tab => (
-                                <button
-                                    key={tab.id}
-                                    onClick={() => setActiveTab(tab.id)}
-                                    className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${activeTab === tab.id
-                                        ? "bg-primary text-primary-foreground shadow"
-                                        : "text-muted-foreground hover:text-foreground"
-                                        }`}
-                                >
-                                    <tab.icon className="w-3 h-3" />
-                                    {tab.label}
-                                </button>
-                            ))}
-                        </div>
+                        {/* Tabs */}
+                        <div className="space-y-10">
+                            <div className="flex gap-2 bg-surface-container-low p-2 rounded-full w-fit">
+                                {tabs.map(tab => (
+                                    <button
+                                        key={tab.id}
+                                        onClick={() => setActiveTab(tab.id)}
+                                        className={`flex items-center gap-3 px-8 py-3 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase transition-all ${activeTab === tab.id
+                                            ? "bg-primary text-white shadow-raised"
+                                            : "text-muted-foreground hover:text-foreground"
+                                            }`}
+                                    >
+                                        <tab.icon className="w-4 h-4" />
+                                        {tab.label}
+                                    </button>
+                                ))}
+                            </div>
 
-                        {/* ── Tab Content ── */}
-                        <AnimatePresence mode="wait">
-                            <motion.div
-                                key={`${activeTab}-${event.id}`}
-                                initial={{ opacity: 0, y: 8 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -8 }}
-                                transition={{ duration: 0.18 }}
-                            >
-                                {activeTab === "outfit" && <OutfitTab event={event} dateStr={dateStr ?? ""} />}
-                                {activeTab === "marketing" && <MarketingTab event={event} />}
-                                {activeTab === "gifting" && <GiftingTab event={event} />}
-                            </motion.div>
-                        </AnimatePresence>
+                            <AnimatePresence mode="wait">
+                                <motion.div
+                                    key={`${activeTab}-${event.id}`}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -20 }}
+                                    transition={{ duration: 0.5, ease: "circOut" }}
+                                >
+                                    {activeTab === "outfit" && <OutfitTab event={event} dateStr={dateStr ?? ""} />}
+                                    {activeTab === "marketing" && <MarketingTab event={event} />}
+                                    {activeTab === "gifting" && <GiftingTab event={event} />}
+                                </motion.div>
+                            </AnimatePresence>
+                        </div>
                     </div>
                 )}
             </DialogContent>

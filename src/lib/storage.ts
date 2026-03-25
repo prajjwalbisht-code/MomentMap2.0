@@ -9,6 +9,8 @@ export interface IStorage {
     getProducts(): Promise<Product[]>;
     getProduct(id: number): Promise<Product | undefined>;
     createProduct(product: InsertProduct): Promise<Product>;
+    deleteProductByName(name: string): Promise<void>;
+    deleteProductByStyleCode(styleCode: string): Promise<void>;
 
     // Events
     getEvents(): Promise<Event[]>;
@@ -39,6 +41,15 @@ export class DatabaseStorage implements IStorage {
     async createProduct(insertProduct: InsertProduct): Promise<Product> {
         const [product] = await db.insert(products).values(insertProduct).returning();
         return product;
+    }
+
+    async deleteProductByName(name: string): Promise<void> {
+        await db.delete(products).where(eq(products.name, name));
+    }
+
+    async deleteProductByStyleCode(styleCode: string): Promise<void> {
+        const { sql } = await import("drizzle-orm");
+        await db.delete(products).where(sql`${products.metadata}->>'styleCode' = ${styleCode}`);
     }
 
     async getEvents(): Promise<Event[]> {
